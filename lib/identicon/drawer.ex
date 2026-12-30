@@ -3,13 +3,12 @@ defmodule Identicon.Drawer do
   Converts an image struct into an identicon.
   """
 
-  alias Identicon
   alias Identicon.Image
 
   @doc """
   Converts image struct `image` into an identicon.
   """
-  @dialyzer {:nowarn_function, [render: 1]}
+  @dialyzer {:nowarn_function, render: 1}
   @spec render(Image.t()) :: Identicon.t()
   def render(
         %Image{

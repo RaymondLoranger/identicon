@@ -2,7 +2,7 @@ defmodule Identicon.Help do
   @moduledoc """
   Prints info on the escript command's usage and syntax.
 
-  Reference https://dev.to/paulasantamaria/command-line-interfaces-structure-syntax-2533
+  *Reference: [Command-Line Interfaces: Structure & Syntax](https://dev.to/paulasantamaria/command-line-interfaces-structure-syntax-2533)*
   """
 
   use PersistConfig
@@ -34,7 +34,8 @@ defmodule Identicon.Help do
     filler = String.duplicate(" ", length)
     prefix = help_format([:section, :normal], texts)
     line_arguments = help_format([:arg], ["<input> [<dimension>]"])
-    line_flags = help_format([:switch], ["[-b | --bell]"])
+    line_bell = help_format([:switch], ["[-b | --bell]"])
+    line_help = help_format([:switch], ["[-h | --help]"])
 
     line_size =
       help_format([:switch, :arg, :switch], [
@@ -105,9 +106,10 @@ defmodule Identicon.Help do
 
     IO.write("""
     #{prefix} #{line_arguments}
-    #{filler} #{line_flags}
+    #{filler} #{line_bell}
     #{filler} #{line_size}
     #{filler} #{line_duration}
+    #{filler} #{line_help}
     #{line_where}
     #{line_default_dimension}
     #{line_values_of_dimensions}

@@ -1,24 +1,17 @@
 defmodule Identicon.Log do
+  @moduledoc "Logs identicon events and test assertions."
+
   use File.Only.Logger
 
   require Logger
 
-  info :identicon_displayed, {base_name, directory, open_with, duration, env} do
+  info :identicon_displayed, {{base_name, directory, open_with, span}, env} do
     """
-    \nIdenticon in file "#{base_name}" displayed for #{duration} s...
+    \nIdenticon in file "#{base_name}" displayed for #{span} s...
     • Directory: #{inspect(directory) |> maybe_break(13)}
     • Command: #{open_with}...
     #{from(env, __MODULE__)}\
     """
-  end
-
-  def error(:cannot_write, {base_name, directory, reason, env}) do
-    Logger.error("""
-    \nCannot write identicon to file "#{base_name}"...
-    • Directory: #{inspect(directory) |> maybe_break(13)}
-    • Reason: #{"'#{:file.format_error(reason)}'" |> maybe_break(10)}
-    #{from(env, __MODULE__)}\
-    """)
   end
 
   debug :assert_banana_color, {color, env} do
@@ -43,5 +36,16 @@ defmodule Identicon.Log do
     • Image: #{inspect(image) |> maybe_break(9)}
     #{from(env, __MODULE__)}\
     """
+  end
+
+  # Log to both log files and console...
+
+  def error(:cannot_write, {{base_name, directory, reason}, env}) do
+    Logger.error("""
+    \nCannot write identicon to file "#{base_name}"...
+    • Directory: #{inspect(directory) |> maybe_break(13)}
+    • Reason: #{"'#{:file.format_error(reason)}'" |> maybe_break(10)}
+    #{from(env, __MODULE__)}\
+    """)
   end
 end

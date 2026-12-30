@@ -1,20 +1,18 @@
 defmodule Identicon.CLI do
   @moduledoc """
   Parses the command line and displays an identicon derived from an input
-  string, a dimension and a size.
+  string, a dimension, and a size.
 
-  ##### Based on the course [The Complete Elixir and Phoenix Bootcamp](https://www.udemy.com/the-complete-elixir-and-phoenix-bootcamp-and-tutorial/) by Stephen Grider.
+  *Based on the course [The Complete Elixir and Phoenix Bootcamp](https://www.udemy.com/the-complete-elixir-and-phoenix-bootcamp-and-tutorial/) by Stephen Grider.*
 
-  ##### Reference https://dev.to/paulasantamaria/command-line-interfaces-structure-syntax-2533
+  *Reference: [Command-Line Interfaces: Structure & Syntax](https://dev.to/paulasantamaria/command-line-interfaces-structure-syntax-2533)*
   """
 
   use PersistConfig
 
-  alias Identicon
   alias Identicon.Help
 
-  @default_dimension get_env(:default_dimension)
-  @default_dimension to_string(@default_dimension)
+  @default_dimension get_env(:default_dimension) |> to_string()
   @default_switches get_env(:default_switches)
   @parsing_options get_env(:parsing_options)
   @valid_dimensions get_env(:valid_dimensions)
@@ -23,7 +21,7 @@ defmodule Identicon.CLI do
 
   @doc """
   Parses the command line and displays an identicon derived from an input
-  string, a dimension and a size.
+  string, a dimension, and a size.
 
   `argv` can be "-h" or "--help", which prints info on the command's usage and
   syntax. Otherwise it is an input string and optionally the identicon
@@ -35,14 +33,14 @@ defmodule Identicon.CLI do
 
   ## Parameters
 
-    - `argv` - command line arguments (list)
+    - `argv` - Command line arguments (list)
 
   ## Switches
 
-    - `-h` or `--help`     - for help
-    - `-b` or `--bell`     - to ring the bell
-    - `-s` or `--size`     - identicon overall size in pixels
-    - `-d` or `--duration` - identicon display duration in seconds
+    - `-h` or `--help`     - For help
+    - `-b` or `--bell`     - To ring the bell
+    - `-s` or `--size`     - Identicon overall size in pixels
+    - `-d` or `--duration` - Identicon display duration in seconds
 
   ## Examples
 
@@ -66,7 +64,7 @@ defmodule Identicon.CLI do
   end
 
   @doc """
-  Allows to run command `mix run -e 'Identicon.CLI.main()'`.
+  Allows running command `mix run -e 'Identicon.CLI.main()'`.
 
   The above command is equivalent to:\s\s
   `mix run -e 'Identicon.CLI.main([""pumpkin"", ""7"", ""--bell""])'`
@@ -93,8 +91,8 @@ defmodule Identicon.CLI do
     with %{help: false, bell: bell?, size: size, duration: duration} <-
            Map.merge(@default_switches, Map.new(switches)),
          {dim, ""} when dim in @valid_dimensions <- Integer.parse(dimension),
-         size when size in @valid_sizes <- size,
-         duration when duration in @valid_durations <- duration do
+         true <- size in @valid_sizes,
+         true <- duration in @valid_durations do
       options = [dimension: dim, size: size, duration: duration, bell: bell?]
       :ok = Identicon.display(input, options)
     else

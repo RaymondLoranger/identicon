@@ -4,15 +4,24 @@ defmodule Identicon.MixProject do
   def project do
     [
       app: :identikon,
-      version: "0.1.15",
-      elixir: "~> 1.11",
+      version: "0.1.16",
+      elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       name: "Identicon",
       source_url: source_url(),
       description: description(),
       package: package(),
       escript: escript(),
-      deps: deps()
+      deps: deps(),
+      docs: docs()
+    ]
+  end
+
+  defp docs do
+    [
+      main: "readme",
+      extras: ["README.md"],
+      assets: %{"images" => "images"}
     ]
   end
 
@@ -21,14 +30,12 @@ defmodule Identicon.MixProject do
   end
 
   defp description do
-    """
-    Displays an identicon derived from an input string, a dimension and a size.
-    """
+    "Displays an identicon derived from an input string, dimension, and size."
   end
 
   defp package do
     [
-      files: ["lib", "mix.exs", "README*", "config/persist*.exs"],
+      files: ~w[lib mix.exs README* config/persist*.exs images],
       maintainers: ["Raymond Loranger"],
       licenses: ["MIT"],
       links: %{"GitHub" => source_url()}
@@ -44,12 +51,22 @@ defmodule Identicon.MixProject do
 
   # Run "mix help deps" to learn about dependencies.
   defp deps do
+    script =
+      "File.mkdir_p!(~s[ebin]); " <>
+        "File.cp!(~s[src/egd.app.src], ~s[ebin/egd.app]); " <>
+        "files = Path.wildcard(~s[src/*.erl]); " <>
+        "{out, 0} = System.cmd(~s[erlc], [~s[+debug_info], ~s[-I], ~s[include], ~s[-o], ~s[ebin] | files], stderr_to_stdout: true); " <>
+        "IO.write(out)"
+
+    command = ~s|elixir -e "#{script}"|
+
     [
       {:dialyxir, "~> 1.0", only: :dev, runtime: false},
-      # See the links below for an explanation of this :egd replacement...
+      # See the links at the bottom for why `:egd24` replaces `:egd`...
+      # Also, this package could not be published with a GitHub dependency.
       # {:egd, github: "erlang/egd"},
-      {:egd, "~> 0.10.1", hex: :egd24},
-      {:ex_doc, "~> 0.22", only: :dev, runtime: false},
+      {:egd, "~> 0.10.1", hex: :egd24, manager: :erlang, compile: command},
+      {:ex_doc, "~> 0.40", only: :dev, runtime: false},
       {:file_only_logger, "~> 0.2"},
       {:io_ansi_plus, "~> 0.1"},
       {:log_reset, "~> 0.1"},

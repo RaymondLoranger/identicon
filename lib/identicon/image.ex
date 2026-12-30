@@ -20,10 +20,11 @@ defmodule Identicon.Image do
   representing the properties of an identicon image.
   """
 
-  use PersistConfig
-
   alias __MODULE__
   alias __MODULE__.Builder
+
+  @typedoc "RGB color tuple"
+  @type color :: {byte, byte, byte} | {}
 
   @enforce_keys [:input, :dimension, :size]
   defstruct input: "",
@@ -58,17 +59,17 @@ defmodule Identicon.Image do
           # Digest bytes...
           bytes: [byte],
           # Foreground color...
-          color: tuple,
+          color: color,
           # Background color...
-          background: tuple,
+          background: color,
           # Indexes of colored squares...
           indexes: [Builder.square_index()],
           # Corners (top-left and bottom-right) of colored squares...
-          squares: [tuple]
+          squares: [Builder.square()]
         }
 
   @doc """
-  Creates an image struct from the given `input`, `dimension` and `size`.
+  Creates an image struct from the given `input`, `dimension`, and `size`.
 
   ## Examples
 
@@ -95,48 +96,48 @@ defmodule Identicon.Image do
 
   @spec set_chunk_size(t) :: t
   defp set_chunk_size(%Image{dimension: dimension} = image) do
-    put_in(image.chunk_size, round(dimension / 2))
+    %{image | chunk_size: round(dimension / 2)}
   end
 
   @spec set_square_size(t) :: t
   defp set_square_size(%Image{dimension: dimension, size: size} = image) do
-    put_in(image.square_size, round(size / dimension))
+    %{image | square_size: round(size / dimension)}
   end
 
   @spec set_bytes_length(t) :: t
   defp set_bytes_length(%Image{dimension: dim, chunk_size: chunk_size} = img) do
-    put_in(img.bytes_length, chunk_size * dim)
+    %{img | bytes_length: round(chunk_size * dim)}
   end
 
   @spec set_hash_algo(t) :: t
   defp set_hash_algo(%Image{dimension: 5, bytes_length: 15} = image) do
     # :md5 always returns 16 bytes...
-    put_in(image.hash_algo, :md5)
+    %{image | hash_algo: :md5}
   end
 
   defp set_hash_algo(%Image{dimension: 6, bytes_length: 18} = image) do
     # :sha always returns 20 bytes...
-    put_in(image.hash_algo, :sha)
+    %{image | hash_algo: :sha}
   end
 
   defp set_hash_algo(%Image{dimension: 7, bytes_length: 28} = image) do
     # :sha224 always returns 28 bytes...
-    put_in(image.hash_algo, :sha224)
+    %{image | hash_algo: :sha224}
   end
 
   defp set_hash_algo(%Image{dimension: 8, bytes_length: 32} = image) do
     # :sha256 always returns 32 bytes...
-    put_in(image.hash_algo, :sha256)
+    %{image | hash_algo: :sha256}
   end
 
   defp set_hash_algo(%Image{dimension: 9, bytes_length: 45} = image) do
     # :sha384 always returns 48 bytes...
-    put_in(image.hash_algo, :sha384)
+    %{image | hash_algo: :sha384}
   end
 
   defp set_hash_algo(%Image{dimension: 10, bytes_length: 50} = image) do
     # :sha512 always returns 64 bytes...
-    put_in(image.hash_algo, :sha512)
+    %{image | hash_algo: :sha512}
   end
 
   @spec set_bytes(t) :: t
@@ -148,17 +149,17 @@ defmodule Identicon.Image do
          } = image
        ) do
     bytes = :crypto.hash(hash_algo, input) |> :binary.bin_to_list()
-    put_in(image.bytes, Enum.take(bytes, bytes_length))
+    %{image | bytes: Enum.take(bytes, bytes_length)}
   end
 
   @spec set_color(t) :: t
   defp set_color(%Image{bytes: [r, g, b | _tail]} = image) do
-    put_in(image.color, {r, g, b})
+    %{image | color: {r, g, b}}
   end
 
   @spec set_background(t) :: t
   defp set_background(%Image{color: {r, g, b}} = image) do
     # Find the complementary color...
-    put_in(image.background, {255 - r, 255 - g, 255 - b})
+    %{image | background: {255 - r, 255 - g, 255 - b}}
   end
 end

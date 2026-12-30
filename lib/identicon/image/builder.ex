@@ -3,10 +3,16 @@ defmodule Identicon.Image.Builder do
   Updates fields `indexes` and `squares` of an image struct.
   """
 
+  import Integer, only: [is_even: 1]
+
   alias Identicon.Image
 
   @typedoc "Image square index"
   @type square_index :: non_neg_integer
+  @typedoc "Top-left and bottom-right pixel coordinates of an image square"
+  @type square ::
+          {{non_neg_integer, non_neg_integer},
+           {non_neg_integer, non_neg_integer}}
 
   @doc """
   Updates field `indexes` of image struct `image`.
@@ -19,16 +25,14 @@ defmodule Identicon.Image.Builder do
           bytes: bytes
         } = image
       ) do
-    indexes =
-      bytes
-      |> Enum.chunk_every(chunk_size)
-      |> Enum.map(&mirror_chunk(&1, dimension))
-      |> List.flatten()
-      |> Enum.with_index()
-      |> even_byte_indexes()
-
+    bytes
+    |> Enum.chunk_every(chunk_size)
+    |> Enum.map(&mirror_chunk(&1, dimension))
+    |> List.flatten()
+    |> Enum.with_index()
+    |> even_byte_indexes()
     # Indexes of colored squares...
-    put_in(image.indexes, indexes)
+    |> then(&%{image | indexes: &1})
   end
 
   @doc """
@@ -42,21 +46,19 @@ defmodule Identicon.Image.Builder do
           indexes: indexes
         } = image
       ) do
-    squares =
-      Enum.map(indexes, fn index ->
-        x = rem(index, dimension) * square_size
-        y = div(index, dimension) * square_size
-        # Corners (top-left and bottom-right) of colored squares...
-        {{x, y}, {x + square_size - 1, y + square_size - 1}}
-      end)
-
-    put_in(image.squares, squares)
+    for index <- indexes do
+      x = rem(index, dimension) * square_size
+      y = div(index, dimension) * square_size
+      # Corners (top-left and bottom-right) of colored squares...
+      {{x, y}, {x + square_size - 1, y + square_size - 1}}
+    end
+    |> then(&%{image | squares: &1})
   end
 
   ## Private functions
 
   @spec mirror_chunk([byte], pos_integer) :: [[byte] | byte]
-  defp mirror_chunk(chunk, dimension) when rem(dimension, 2) == 0,
+  defp mirror_chunk(chunk, dimension) when is_even(dimension),
     # E.g. for dimension 8 => [[1, 2, 3, 4], 4, 3, 2, 1]
     do: [chunk | Enum.reverse(chunk)]
 
@@ -66,6 +68,6 @@ defmodule Identicon.Image.Builder do
 
   @spec even_byte_indexes([{byte, square_index}]) :: [square_index]
   defp even_byte_indexes(tuples) do
-    for {byte, index} <- tuples, rem(byte, 2) == 0, do: index
+    for {byte, index} <- tuples, is_even(byte), do: index
   end
 end
