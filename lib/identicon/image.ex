@@ -23,6 +23,9 @@ defmodule Identicon.Image do
   alias __MODULE__
   alias __MODULE__.Builder
 
+  @typedoc "Supported cryptographic hash algorithm"
+  @type hash_algo :: :md5 | :sha | :sha224 | :sha256 | :sha384 | :sha512
+
   @typedoc "RGB color tuple"
   @type color :: {byte, byte, byte} | {}
 
@@ -55,7 +58,7 @@ defmodule Identicon.Image do
           # Number of digest bytes...
           bytes_length: pos_integer,
           # Hash algorithm...
-          hash_algo: atom,
+          hash_algo: hash_algo,
           # Digest bytes...
           bytes: [byte],
           # Foreground color...

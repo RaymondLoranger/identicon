@@ -5,7 +5,7 @@ defmodule Identicon.MixProject do
     [
       # Hex package :identicon was already taken...
       app: :identikon,
-      version: "0.1.17",
+      version: "0.1.18",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       name: "Identicon",
